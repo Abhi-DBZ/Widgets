@@ -19,6 +19,8 @@ import android.view.ViewGroup
 import android.widget.AnalogClock
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.work.Configuration
+import androidx.work.testing.WorkManagerTestInitHelper
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Before
@@ -46,6 +48,8 @@ class WidgetsTest {
     private val sample = SizePreview.sample
 
     @Before fun clock() {
+        // Workers never run here: the tests check what they start, not the network
+        WorkManagerTestInitHelper.initializeTestWorkManager(context, Configuration.Builder().setExecutor { }.build())
         TimeZone.setDefault(TimeZone.getTimeZone("UTC"))
         SystemClock.setCurrentTimeMillis((19 * 60 + 23) * 60_000L) // a Thursday, 19:23
     }
