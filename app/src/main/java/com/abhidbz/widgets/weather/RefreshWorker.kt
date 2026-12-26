@@ -18,7 +18,7 @@ class RefreshWorker(context: Context, params: WorkerParameters) : Worker(context
     override fun doWork(): Result {
         val store = WeatherStore(applicationContext)
         val manager = AppWidgetManager.getInstance(applicationContext)
-        for (id in WeatherWidget.ids(applicationContext)) {
+        for (id in BaseWidget.ids(applicationContext)) {
             val s = store.settings(id)
             val age = System.currentTimeMillis() - (store.weather(id)?.fetchedAt ?: 0)
             if (s.city.isNotEmpty() && age !in 0..MAX_AGE) {
@@ -29,7 +29,7 @@ class RefreshWorker(context: Context, params: WorkerParameters) : Worker(context
                     Log.w("RefreshWorker", "Weather not updated", e)
                 }
             }
-            WeatherWidget.update(applicationContext, manager, id)
+            BaseWidget.update(applicationContext, manager, id)
         }
         return Result.success()
     }

@@ -2,10 +2,11 @@ package com.abhidbz.widgets.weather
 
 import android.content.Context
 import androidx.core.content.edit
+import com.abhidbz.widgets.Design
 import org.json.JSONObject
 
 data class WidgetSettings(
-    val title: String = "Black Hole",
+    val title: String = Design.WEATHER.defaultTitle,
     val city: String = "",
     val latitude: Double = 0.0,
     val longitude: Double = 0.0,
@@ -28,8 +29,8 @@ data class Weather(
 class WeatherStore(context: Context) {
     private val prefs = context.getSharedPreferences("weather_widget", Context.MODE_PRIVATE)
 
-    fun settings(id: Int): WidgetSettings {
-        val j = JSONObject(prefs.getString("settings_$id", null) ?: return WidgetSettings())
+    fun settings(id: Int, design: Design = Design.WEATHER): WidgetSettings {
+        val j = JSONObject(prefs.getString("settings_$id", null) ?: return WidgetSettings(title = design.defaultTitle))
         return WidgetSettings(
             j.getString("title"), j.getString("city"), j.getDouble("lat"), j.getDouble("lon"),
             j.getBoolean("fahrenheit"), j.getBoolean("dark"),

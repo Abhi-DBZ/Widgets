@@ -29,7 +29,7 @@ class WeatherConfigActivity : Activity() {
         setResult(RESULT_CANCELED, result())
         if (id == AppWidgetManager.INVALID_APPWIDGET_ID) return finish()
 
-        val s = WeatherStore(this).settings(id)
+        val s = WeatherStore(this).settings(id, BaseWidget.design(AppWidgetManager.getInstance(this), id))
         val pad = (20 * resources.displayMetrics.density).toInt()
         val form = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -106,7 +106,7 @@ class WeatherConfigActivity : Activity() {
 
     private fun finishWith(s: WidgetSettings) {
         WeatherStore(this).saveSettings(id, s)
-        WeatherWidget.update(this, AppWidgetManager.getInstance(this), id)
+        BaseWidget.update(this, AppWidgetManager.getInstance(this), id)
         RefreshWorker.schedule(this)
         RefreshWorker.runNow(this)
         setResult(RESULT_OK, result())

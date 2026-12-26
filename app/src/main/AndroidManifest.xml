@@ -1,6 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- To open the Google app from the search widget -->
+    <queries>
+        <package android:name="com.google.android.googlequicksearchbox" />
+    </queries>
+
     <application
         android:allowBackup="false"
         android:icon="@drawable/ic_launcher"
@@ -26,6 +31,17 @@
         </activity>
 
         <receiver
+            android:name=".weather.Weather4x2"
+            android:exported="true"
+            android:label="@string/weather_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/weather_4x2_info" />
+        </receiver>
+        <receiver
             android:name=".weather.WeatherWidget"
             android:exported="true"
             android:label="@string/weather_widget_name">
@@ -35,6 +51,72 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/weather_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".weather.Weather5x2"
+            android:exported="true"
+            android:label="@string/weather_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/weather_5x2_info" />
+        </receiver>
+        <receiver
+            android:name=".weather.Weather5x3"
+            android:exported="true"
+            android:label="@string/weather_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/weather_5x3_info" />
+        </receiver>
+        <receiver
+            android:name=".weather.Search4x1"
+            android:exported="true"
+            android:label="@string/search_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/search_4x1_info" />
+        </receiver>
+        <receiver
+            android:name=".weather.Search4x2"
+            android:exported="true"
+            android:label="@string/search_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/search_4x2_info" />
+        </receiver>
+        <receiver
+            android:name=".weather.Search5x1"
+            android:exported="true"
+            android:label="@string/search_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/search_5x1_info" />
+        </receiver>
+        <receiver
+            android:name=".weather.Search5x2"
+            android:exported="true"
+            android:label="@string/search_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/search_5x2_info" />
         </receiver>
     </application>
 </manifest>

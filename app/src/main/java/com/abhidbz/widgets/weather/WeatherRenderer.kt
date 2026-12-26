@@ -8,23 +8,30 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Typeface
 import android.text.TextPaint
+import com.abhidbz.widgets.Design
 import com.abhidbz.widgets.R
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * Draws the widget. Launchers don't load an app's own fonts, so the text is painted here.
- * Coordinates are in design units: at least [MIN_W] x [H], scaled to fit the widget. Extra
+ * Draws the widgets. Launchers don't load an app's own fonts, so the text is painted here.
+ * Coordinates are in design units: at least a minimum width x height, scaled to fit the widget. Extra
  * width goes between the left and right columns, extra height is split above and below.
  */
 class WeatherRenderer(context: Context) {
     /** Where the live date line goes, in bitmap pixels. */
-    class DateLine(val left: Float, val baseline: Float, val right: Float, val textSize: Float)
+    class DateLine(
+        val left: Float, val baseline: Float, val right: Float, val textSize: Float, val typeface: Typeface,
+    )
     class Result(val bitmap: Bitmap, val dateLine: DateLine)
 
     private val medium: Typeface = context.resources.getFont(R.font.montserrat_medium)
     private val bold: Typeface = context.resources.getFont(R.font.montserrat_semibold)
+    private val manrope: Typeface = Typeface.Builder(context.assets, "manrope.ttf")
+        .setFontVariationSettings("'wght' 500").build()
+    private val manropeBold: Typeface = Typeface.Builder(context.assets, "manrope.ttf")
+        .setFontVariationSettings("'wght' 700").build()
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -32,17 +39,79 @@ class WeatherRenderer(context: Context) {
         strokeJoin = Paint.Join.ROUND
     }
 
-    fun render(width: Int, height: Int, s: WidgetSettings, w: Weather?, battery: Int, hour: Int): Result {
+    fun render(
+        design: Design, width: Int, height: Int, s: WidgetSettings, w: Weather?, battery: Int, hour: Int,
+    ) = when (design) {
+        Design.WEATHER -> weather(width, height, s, w, battery, hour)
+        Design.SEARCH -> search(width, height, s, w)
+    }
+
+    private fun background(c: Canvas, width: Int, height: Int, r: Float) {
+        fill.color = PANEL
+        c.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), r, r, fill)
+    }
+
+    /** Label and time on the left, temperature and conditions on the right. */
+    private fun search(width: Int, height: Int, s: WidgetSettings, w: Weather?): Result {
+        val scale = min(width / SEARCH_MIN_W, height / SEARCH_H)
+        val right = width / scale - PAD
+        val top = (height / scale - SEARCH_H) / 2
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bitmap)
+        if (s.darkBackground) background(c, width, height, min(44 * scale, height / 2f))
+        c.scale(scale, scale)
+        c.translate(0f, top)
+
+        // Right column, aligned to the right edge
+        val strong = text(manropeBold, 26f, Color.WHITE)
+        val condition = when {
+            w != null -> WeatherText.condition(w.code).uppercase()
+            s.city.isEmpty() -> "TAP TO SET CITY"
+            else -> ""
+        }
+        val conditionLeft = right - strong.measureText(condition)
+        c.drawText(condition, conditionLeft, 118f, strong)
+        var x = right
+        if (w != null) {
+            if (w.code == 2 || w.code == 3) cloud(c, right - 47, 37f, 1.12f, Color.WHITE)
+            else icon(c, w, right - 46, 35f)
+            x -= 46 + 12
+        }
+        val unit = text(manropeBold, 14f, Color.WHITE)
+        val letter = if (s.fahrenheit) "F" else "C"
+        x -= unit.measureText(letter)
+        c.drawText(letter, x, 69f, unit)
+        val degrees = (w?.let { WeatherText.temperature(it, s.fahrenheit) } ?: "--") + "°"
+        val number = text(manropeBold, 35f, Color.WHITE)
+        x -= number.measureText(degrees) + 1
+        c.drawText(degrees, x, 69f, number)
+
+        // Left column
+        fill.color = Color.WHITE
+        c.drawCircle(PAD + 9, 42f, 9f, fill)
+        line.color = Color.WHITE
+        line.strokeWidth = 4f
+        c.drawCircle(PAD + 35, 42f, 11.5f, line)
+        val label = text(manrope, 26f, Color.WHITE)
+        val labelLeft = PAD + 62
+        c.drawText(cut(s.title, label, min(x, conditionLeft) - 20 - labelLeft), labelLeft, 51f, label)
+
+        return Result(bitmap, DateLine(
+            (PAD - 1) * scale, (top + 118) * scale, (conditionLeft - 8) * scale, 54 * scale,
+            Typeface.create("sans-serif-condensed", Typeface.BOLD),
+        ))
+    }
+
+    private fun cut(text: String, p: Paint, room: Float) = if (p.measureText(text) <= room + 1) text else
+        text.take(p.breakText(text, true, room - p.measureText("…"), null)).trimEnd() + "…"
+
+    private fun weather(width: Int, height: Int, s: WidgetSettings, w: Weather?, battery: Int, hour: Int): Result {
         val scale = min(width / MIN_W, height / H)
         val right = width / scale - PAD
         val top = (height / scale - H) / 2
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val c = Canvas(bitmap)
-        if (s.darkBackground) {
-            fill.color = PANEL
-            val r = 44 * scale
-            c.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), r, r, fill)
-        }
+        if (s.darkBackground) background(c, width, height, 44 * scale)
         c.scale(scale, scale)
         c.translate(0f, top)
 
@@ -84,6 +153,7 @@ class WeatherRenderer(context: Context) {
 
         return Result(bitmap, DateLine(
             PAD * scale, (top + 89) * scale, (right - 60) * scale, 20 * scale,
+            Typeface.create("sans-serif-medium", Typeface.NORMAL),
         ))
     }
 
@@ -98,9 +168,7 @@ class WeatherRenderer(context: Context) {
         val p = text(bold, 48f, WHITE)
         val wide = p.measureText(title)
         if (wide > room) p.textSize = (48f * room / wide).coerceAtLeast(28f)
-        val shown = if (p.measureText(title) <= room + 1) title else
-            title.take(p.breakText(title, true, room - p.measureText("…"), null)).trimEnd() + "…"
-        c.drawText(shown, PAD - 2, 58f, p)
+        c.drawText(cut(title, p, room), PAD - 2, 58f, p)
     }
 
     private fun waves(c: Canvas) {
@@ -206,6 +274,8 @@ class WeatherRenderer(context: Context) {
     private companion object {
         const val MIN_W = 668f
         const val H = 396f
+        const val SEARCH_MIN_W = 500f
+        const val SEARCH_H = 150f
         const val PAD = 24f
         val PANEL = Color.rgb(22, 22, 22)
         val WHITE = Color.rgb(245, 245, 245)

@@ -2,7 +2,12 @@
     <string name="app_name">Widgets</string>
     <string name="weather_widget_name">Weather and battery</string>
     <string name="weather_widget_description">Your own title with date, weather, air quality and battery</string>
-    <string name="add_to_home">Add to home screen</string>
+    <string name="search_widget_name">Google, clock and weather</string>
+    <string name="search_widget_description">Time and weather in one slim row, with a shortcut to Google</string>
+    <string name="category_minimal">Minimal</string>
+    <string name="grid_size">%1$d × %2$d</string>
+    <string name="add_size">Add %1$s to home screen</string>
+    <string name="open_google">Open Google</string>
     <string name="add_unsupported">Your launcher can\'t add it from here. Long-press the home screen and choose Widgets.</string>
     <string name="config_title">Edit widget</string>
     <string name="label_title">Title</string>
