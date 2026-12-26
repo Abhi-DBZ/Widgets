@@ -76,15 +76,15 @@ class WeatherRenderer(context: Context) {
             if (w.code == 2 || w.code == 3) cloud(c, right - 47, 37f, 1.12f, Color.WHITE)
             else icon(c, w, right - 46, 35f)
             x -= 46 + 12
+            val unit = text(manropeBold, 14f, Color.WHITE)
+            val letter = if (s.fahrenheit) "F" else "C"
+            x -= unit.measureText(letter)
+            c.drawText(letter, x, 69f, unit)
+            val degrees = WeatherText.temperature(w, s.fahrenheit) + "°"
+            val number = text(manropeBold, 35f, Color.WHITE)
+            x -= number.measureText(degrees) + 1
+            c.drawText(degrees, x, 69f, number)
         }
-        val unit = text(manropeBold, 14f, Color.WHITE)
-        val letter = if (s.fahrenheit) "F" else "C"
-        x -= unit.measureText(letter)
-        c.drawText(letter, x, 69f, unit)
-        val degrees = (w?.let { WeatherText.temperature(it, s.fahrenheit) } ?: "--") + "°"
-        val number = text(manropeBold, 35f, Color.WHITE)
-        x -= number.measureText(degrees) + 1
-        c.drawText(degrees, x, 69f, number)
 
         // Left column
         fill.color = Color.WHITE
