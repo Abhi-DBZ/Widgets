@@ -8,7 +8,6 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Typeface
 import android.text.TextPaint
-import android.text.TextUtils
 import com.abhidbz.widgets.R
 import kotlin.math.cos
 import kotlin.math.min
@@ -51,17 +50,6 @@ class WeatherRenderer(context: Context) {
         if (w != null) icon(c, w, right - 46, 32f)
         waves(c)
 
-        // Temperature, with the unit in use brighter than the other one
-        val big = text(medium, 134f, WHITE)
-        val degrees = w?.let { WeatherText.temperature(it, s.fahrenheit) } ?: "--"
-        c.drawText(degrees, 152f, 247f, big)
-        var x = 152 + big.measureText(degrees) + 6
-        for ((part, on) in listOf("°F" to s.fahrenheit, " | " to false, "°C" to !s.fahrenheit)) {
-            val p = text(medium, 21f, if (on) WHITE else DIM)
-            c.drawText(part, x, 171f, p)
-            x += p.measureText(part)
-        }
-
         // Right column: left-aligned, its widest line touching the right edge
         val small = text(medium, 19.5f, LIGHT)
         val stats = listOf(
@@ -70,14 +58,29 @@ class WeatherRenderer(context: Context) {
             "Air : " + WeatherText.air(w?.aqi),
         )
         val column = right - stats.maxOf { small.measureText(it) }
+
+        // Temperature, with the unit in use brighter than the other one
+        val degrees = w?.let { WeatherText.temperature(it, s.fahrenheit) } ?: "--"
+        val big = text(medium, 134f, WHITE)
+        // Three digits shrink a little instead of running into the right column
+        val room = column - 20 - 152 - 6 - text(medium, 21f, WHITE).measureText("°F | °C")
+        big.textSize *= min(1f, room / big.measureText(degrees))
+        c.drawText(degrees, 152f, 247f, big)
+        var x = 152 + big.measureText(degrees) + 6
+        for ((part, on) in listOf("°F" to s.fahrenheit, " | " to false, "°C" to !s.fahrenheit)) {
+            val p = text(medium, 21f, if (on) WHITE else DIM)
+            c.drawText(part, x, 171f, p)
+            x += p.measureText(part)
+        }
+
         stats.forEachIndexed { i, t -> c.drawText(t, column, 171f + 35 * i, small) }
 
         slider(c, right, battery)
         c.drawText("BATTERY $battery%", PAD, 371f, text(medium, 18.5f, LIGHT))
         val greeting = text(bold, 18.5f, LIGHT).apply { letterSpacing = .2f }
         val words = WeatherText.greeting(hour)
-        // letterSpacing also adds a gap after the last letter
-        c.drawText(words, right - greeting.measureText(words) + .2f * 18.5f, 371f, greeting)
+        // Half of the letter spacing comes after the last letter
+        c.drawText(words, right - greeting.measureText(words) + .1f * 18.5f, 371f, greeting)
 
         return Result(bitmap, DateLine(
             PAD * scale, (top + 89) * scale, (right - 60) * scale, 20 * scale,
@@ -95,7 +98,9 @@ class WeatherRenderer(context: Context) {
         val p = text(bold, 48f, WHITE)
         val wide = p.measureText(title)
         if (wide > room) p.textSize = (48f * room / wide).coerceAtLeast(28f)
-        c.drawText(TextUtils.ellipsize(title, p, room, TextUtils.TruncateAt.END).toString(), PAD - 2, 58f, p)
+        val shown = if (p.measureText(title) <= room + 1) title else
+            title.take(p.breakText(title, true, room - p.measureText("…"), null)).trimEnd() + "…"
+        c.drawText(shown, PAD - 2, 58f, p)
     }
 
     private fun waves(c: Canvas) {

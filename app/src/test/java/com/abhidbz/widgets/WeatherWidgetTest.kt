@@ -1,10 +1,12 @@
 package com.abhidbz.widgets
 
+import android.app.Activity
 import android.app.Application
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.os.Looper
 import android.os.SystemClock
 import android.view.View
 import android.widget.FrameLayout
@@ -13,8 +15,10 @@ import com.abhidbz.widgets.weather.*
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -35,6 +39,9 @@ class WeatherWidgetTest {
         val parent = FrameLayout(context)
         val view = WeatherWidget.build(context, 1, width, height, s, w, battery, hour).apply(context, parent)
         parent.addView(view)
+        // TextClock only starts once it is in a visible window
+        Robolectric.buildActivity(Activity::class.java).setup().get().setContentView(parent)
+        shadowOf(Looper.getMainLooper()).idle()
         parent.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
         parent.layout(0, 0, width, height)
