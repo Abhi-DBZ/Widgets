@@ -17,7 +17,7 @@ import kotlin.concurrent.thread
 /** Opens when the widget is added and whenever it is tapped. */
 class WeatherConfigActivity : Activity() {
     private var id = AppWidgetManager.INVALID_APPWIDGET_ID
-    private lateinit var title: EditText
+    private lateinit var titleField: EditText
     private lateinit var city: EditText
     private lateinit var fahrenheit: Switch
     private lateinit var dark: Switch
@@ -57,7 +57,7 @@ class WeatherConfigActivity : Activity() {
         }
         label(R.string.config_title, 24f)
         label(R.string.label_title)
-        title = field(1, s.title, R.string.hint_title)
+        titleField = field(1, s.title, R.string.hint_title)
         label(R.string.label_city)
         city = field(2, s.city, R.string.hint_city)
         fahrenheit = switch(3, R.string.use_fahrenheit, s.fahrenheit)
@@ -78,7 +78,7 @@ class WeatherConfigActivity : Activity() {
     private fun save(old: WidgetSettings) {
         val name = city.text.toString().trim()
         val new = old.copy(
-            title = title.text.toString().trim(),
+            title = titleField.text.toString().trim(),
             fahrenheit = fahrenheit.isChecked,
             darkBackground = dark.isChecked,
         )
