@@ -106,7 +106,7 @@ class Painter(private val context: Context) {
     private inline fun month(draw: (day: Int, x: Float, y: Float, weekend: Boolean) -> Unit) {
         val offset = s.today.withDayOfMonth(1).dayOfWeek.value - 1
         val length = s.today.lengthOfMonth()
-        val step = if (offset + length > 35) 47f else 56f
+        val step = if (offset + length > 35) 44f else 56f
         for (day in 1..length) {
             val i = day - 1 + offset
             draw(day, 62f + i % 7 * 57, 190f + i / 7 * step, i % 7 > 4)
@@ -487,9 +487,9 @@ class Painter(private val context: Context) {
                 pen.sphere(72f, 392f, 54f, Color.rgb(120, 220, 255), Color.rgb(60, 90, 255))
                 pen.glass(pen.circle(MID, 240f, 205f), density = 1.1f, edge = 20f)
                 pen.shine(98f, 62f, 242f, 128f, 30f, 120)
-                pen.text(MID, 300f, "${daysLeft(o, s)}", 210f, 700, Color.WHITE, Align.CENTER, room = 320f)
-                pen.text(MID, 350f, if (daysLeft(o, s) == 0L) o.title else "days to ${o.title}", 27f, 600, Color.WHITE,
-                    Align.CENTER, room = 310f)
+                pen.text(MID, 290f, "${daysLeft(o, s)}", 200f, 700, Color.WHITE, Align.CENTER, room = 320f)
+                pen.text(MID, 334f, daysNote(), 24f, 500, LILAC, Align.CENTER)
+                pen.text(MID, 368f, o.title, 28f, 600, Color.WHITE, Align.CENTER, room = 290f)
             }
             else -> Unit
         }
