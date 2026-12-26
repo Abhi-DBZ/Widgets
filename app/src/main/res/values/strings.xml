@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Widgets</string>
+    <string name="weather_widget_name">Weather and battery</string>
+    <string name="weather_widget_description">Your own title with date, weather, air quality and battery</string>
+    <string name="add_to_home">Add to home screen</string>
+    <string name="add_unsupported">Your launcher can\'t add it from here. Long-press the home screen and choose Widgets.</string>
+    <string name="config_title">Edit widget</string>
+    <string name="label_title">Title</string>
+    <string name="hint_title">Write anything</string>
+    <string name="label_city">City for the weather</string>
+    <string name="hint_city">For example Lucknow</string>
+    <string name="use_fahrenheit">Use °F and mph (off: °C and km/h)</string>
+    <string name="dark_background">Dark background (off: transparent)</string>
+    <string name="save">Save</string>
+    <string name="saving">Finding city…</string>
+    <string name="city_not_found">City not found. Check the spelling.</string>
+    <string name="city_failed">Couldn\'t look up the city. Check your internet connection.</string>
+</resources>
