@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
+import android.view.View
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -45,7 +46,7 @@ class EditActivity : Activity() {
         if (::options.isInitialized) state.putString("options", Store.write(options))
     }
 
-    private fun build() = with(ui) {
+    private fun build(): Unit = with(ui) {
         form.removeAllViews()
         val spec = options.spec
         val choices = Catalog.specs(slot)
@@ -85,7 +86,7 @@ class EditActivity : Activity() {
         redraw()
     }
 
-    private fun dateRow() = ui.row(getString(R.string.label_date),
+    private fun dateRow(): View = ui.row(getString(R.string.label_date),
         options.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG))) {
         val d = options.date
         DatePickerDialog(this, { _, year, month, day ->
