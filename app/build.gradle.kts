@@ -10,8 +10,18 @@ android {
         applicationId = "com.abhidbz.widgets"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1"
+        // The number of the GitHub build, so that each release updates the one before
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toInt() ?: 1
+        versionName = "2.0"
+    }
+    // Android only installs an update that is signed with the same key. This one is public,
+    // so it proves nothing about who built an APK: use a private key for a store release.
+    signingConfigs.getByName("debug") {
+        storeFile = file("update-key.p12")
+        storeType = "pkcs12"
+        storePassword = "widgets"
+        keyAlias = "widgets"
+        keyPassword = "widgets"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

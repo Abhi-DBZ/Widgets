@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Everything is one bitmap except the time: TextClock keeps ticking by itself. -->
+<!-- The bitmap has everything except what must tick by itself. Fonts here must match Painter. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root"
     android:layout_width="match_parent"
@@ -13,41 +13,37 @@
         android:scaleType="fitXY" />
 
     <FrameLayout
-        android:id="@+id/date_line"
+        android:id="@+id/box1"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
         <TextClock
-            android:id="@+id/clock"
+            android:id="@+id/clock1"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-condensed"
-            android:format12Hour="HH:mm"
-            android:format24Hour="HH:mm"
             android:includeFontPadding="false"
             android:maxLines="1"
-            android:textColor="#FFFFFF"
             android:textStyle="bold" />
     </FrameLayout>
 
-    <!-- Left half opens Google, right half edits the widget -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="horizontal">
 
         <FrameLayout
-            android:id="@+id/zone_search"
+            android:id="@+id/zone_left"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:contentDescription="@string/open_google" />
+            android:contentDescription="@string/tap_google" />
 
         <FrameLayout
-            android:id="@+id/zone_edit"
+            android:id="@+id/zone_right"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:contentDescription="@string/config_title" />
+            android:contentDescription="@string/tap_weather" />
     </LinearLayout>
 </FrameLayout>

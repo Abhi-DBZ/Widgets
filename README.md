@@ -1,37 +1,34 @@
 # Widgets
 
-An Android app that holds home screen widgets. Android 8.0 or newer.
+One Android app with home screen widgets in four styles. Android 8.0 or newer.
 
-The app shows each widget in the grid sizes it comes in. Pick a size, see how it fits, and add it.
+| Minimal | Material You | iOS style | Glass |
+|---|---|---|---|
+| ![](docs/minimal.png) | ![](docs/material.png) | ![](docs/ios.png) | ![](docs/glass.png) |
 
-## Minimal: Weather and battery
+Each style has weather, digital clock, analog clock, steps, battery, calendar and countdown. Minimal also
+has a slim row with Google, clock and weather, and its widgets can be transparent or dark.
 
-![Preview](app/src/main/res/drawable-nodpi/preview_weather.png)
+- **Sizes:** pick 2×2, 3×3, 4×1, 4×2, 4×3, 5×1, 5×2 or 5×3 in the app and see how it fits before adding it.
+- **Setup:** city, steps, units and clock format are set once for all widgets.
+- **Taps** open your weather, clock, calendar, steps or battery app. Choose others in the setup.
+- **Edit** a placed widget in the app under "On home".
 
-- **Title:** any text you like. Tap the widget to change it.
-- **Date and time, temperature, humidity, wind, air quality** for the city you enter.
-- **Slider:** battery level.
-- °F/mph or °C/km/h, transparent or dark background.
-- **Sizes:** 4×2, 4×3, 5×2, 5×3.
-
-Weather comes from [Open-Meteo](https://open-meteo.com), without an API key. Battery and
-greeting refresh about every 15 minutes, weather about every 30.
-
-## Minimal: Google, clock and weather
-
-![Preview](app/src/main/res/drawable-nodpi/preview_search.png)
-
-- **Left half** opens Google, **right half** edits the widget. The label can be any text.
-- **Sizes:** 4×1, 4×2, 5×1, 5×2.
-
-## Install
+## Install and update
 
 Download [Widgets.apk](https://github.com/Abhi-DBZ/Widgets/releases/latest/download/Widgets.apk) and open it.
-Every push to `main` builds and publishes a new one.
+A newer one installs over it and keeps your widgets. The setup can check for updates.
 
-## Add another widget
+Versions up to build 7 were signed with other keys: uninstall those once.
 
-Add its drawing to `WeatherRenderer.kt` and its grid sizes to `Catalog.kt`. Each size needs a provider
-class, a receiver in `AndroidManifest.xml` and an info file in `res/xml`; a test checks that they agree.
+## How it works
 
-The fonts are Montserrat and Manrope, under the SIL Open Font License (`licenses/`).
+- Every push to `main` is tested, built and released.
+- `Slot` lists the grid sizes; each has its own provider class, because Android fixes a widget's starting size
+  per provider. `Kind` and `Style` list the designs, and `Painter` draws them.
+- Weather comes from [Open-Meteo](https://open-meteo.com), without an API key, about every 30 minutes. Steps,
+  battery and date refresh about every 15 minutes, and clocks run by themselves.
+- `app/update-key.p12` signs the APKs. It is public on purpose, so that every build can update the last one.
+  Use a private key for anything you publish in a store.
+
+The fonts are Montserrat, Manrope, Outfit and Inter, under the SIL Open Font License (`licenses/`).
