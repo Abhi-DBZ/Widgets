@@ -16,7 +16,8 @@ greeting refresh about every 15 minutes, weather about every 30.
 
 ## Install
 
-Open the latest run under **Actions**, download `Widgets-apk`, unzip it and install the APK.
+Download [Widgets.apk](https://github.com/Abhi-DBZ/Widgets/releases/latest/download/Widgets.apk) and open it.
+Every push to `main` builds and publishes a new one.
 
 ## Add another widget
 
